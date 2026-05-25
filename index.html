@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Pakar Termal</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 700px;
+            margin: 40px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #1f2937;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        select {
+            width: 100%;
+            padding: 12px;
+            margin-top: 5px;
+            border-radius: 8px;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 25px;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            background: #2563eb;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        .hasil {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 12px;
+            background: #eef2ff;
+        }
+
+        ul {
+            padding-left: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <h1>Sistem Pakar Diagnosa Kenyamanan Termal</h1>
+
+    <form id="thermalForm">
+
+        <label>Orientasi Bangunan</label>
+        <select id="orientasi">
+            <option value="utara">Utara</option>
+            <option value="selatan">Selatan</option>
+            <option value="timur">Timur</option>
+            <option value="barat">Barat</option>
+        </select>
+
+        <label>Jenis Atap</label>
+        <select id="atap">
+            <option value="seng">Seng</option>
+            <option value="beton">Beton</option>
+            <option value="genteng">Genteng</option>
+        </select>
+
+        <label>Warna Atap</label>
+        <select id="warna">
+            <option value="terang">Terang</option>
+            <option value="gelap">Gelap</option>
+        </select>
+
+        <label>Ventilasi Silang</label>
+        <select id="ventilasi">
+            <option value="ada">Ada</option>
+            <option value="tidak">Tidak</option>
+        </select>
+
+        <label>Shading Device</label>
+        <select id="shading">
+            <option value="ada">Ada</option>
+            <option value="tidak">Tidak</option>
+        </select>
+
+        <label>Tinggi Plafon</label>
+        <select id="plafon">
+            <option value="tinggi">Tinggi</option>
+            <option value="sedang">Sedang</option>
+            <option value="rendah">Rendah</option>
+        </select>
+
+        <button type="submit">ANALISIS TERMAL</button>
+
+    </form>
+
+    <div id="hasilBox" class="hasil" style="display: none;">
+        <h2 id="statusTermal"></h2>
+
+        <h3>Rekomendasi:</h3>
+
+        <ul id="rekomendasiList"></ul>
+    </div>
+
+</div>
+
+<script>
+    document.getElementById('thermalForm').addEventListener('submit', function(e) {
+
+        e.preventDefault();
+
+        const orientasi = document.getElementById('orientasi').value;
+        const atap = document.getElementById('atap').value;
+        const warna = document.getElementById('warna').value;
+        const ventilasi = document.getElementById('ventilasi').value;
+        const shading = document.getElementById('shading').value;
+        const plafon = document.getElementById('plafon').value;
+
+        let skor = 0;
+        let rekomendasi = [];
+
+        if (orientasi === 'barat') {
+            skor += 2;
+            rekomendasi.push('Tambahkan shading device');
+        }
+
+        if (atap === 'seng' && warna === 'gelap') {
+            skor += 2;
+            rekomendasi.push('Gunakan warna atap terang');
+        }
+
+        if (ventilasi === 'tidak') {
+            skor += 2;
+            rekomendasi.push('Tambahkan ventilasi silang');
+        }
+
+        if (shading === 'tidak') {
+            skor += 1;
+        }
+
+        if (plafon === 'rendah') {
+            skor += 1;
+            rekomendasi.push('Naikkan tinggi plafon');
+        }
+
+        let hasil = '';
+
+        if (skor >= 5) {
+            hasil = 'TIDAK NYAMAN';
+        } else if (skor >= 3) {
+            hasil = 'CUKUP NYAMAN';
+        } else {
+            hasil = 'NYAMAN';
+        }
+
+        // Tampilkan hasil
+        document.getElementById('hasilBox').style.display = 'block';
+        document.getElementById('statusTermal').innerText = 'STATUS TERMAL: ' + hasil;
+
+        const list = document.getElementById('rekomendasiList');
+        list.innerHTML = '';
+
+        if (rekomendasi.length === 0) {
+            const li = document.createElement('li');
+            li.innerText = 'Tidak ada rekomendasi tambahan';
+            list.appendChild(li);
+        } else {
+            rekomendasi.forEach(function(item) {
+                const li = document.createElement('li');
+                li.innerText = item;
+                list.appendChild(li);
+            });
+        }
+
+    });
+</script>
+
+</body>
+</html>
